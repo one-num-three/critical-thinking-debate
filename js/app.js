@@ -571,7 +571,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             const proConfig = DebateConfig.getApiConfigForRole('pro');
             const proMessages = [
-                { role: 'system', content: `你正在参加一场关于"${state.topic}"的辩论赛。你的立场是【正方】：${state.proStance}。现在是开场陈述环节，请发表你的开场立论陈词，阐述你的核心观点和论据。控制在200-300字。` },
+                { role: 'system', content: `你正在参加一场关于「${state.topic}」的批判性思维训练对话。你的立场是【正方】：${state.proStance}。现在是开场陈述环节。\n\n【输出格式要求 - 必须严格遵守】：\n你的发言必须以以下格式输出，不能省略任何标记：\n\n【观点】：你的立场陈述\n\n【推理过程】：你的推理路径、前提假设、信息来源\n\n【自我质疑】：你可能忽略的信息、可能存在的偏误\n\n控制在200-300字。` },
                 { role: 'user', content: '请发表正方开场立论陈词。' }
             ];
             
@@ -594,7 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             const conConfig = DebateConfig.getApiConfigForRole('con');
             const conMessages = [
-                { role: 'system', content: `你正在参加一场关于"${state.topic}"的辩论赛。你的立场是【反方】：${state.conStance}。正方刚刚发表了开场陈述：\n\n${proResponse}\n\n现在是你的开场陈述环节，请发表你的开场立论陈词，阐述你的核心观点和论据。控制在200-300字。` },
+                { role: 'system', content: `你正在参加一场关于「${state.topic}」的批判性思维训练对话。你的立场是【反方】：${state.conStance}。正方刚刚发表了开场陈述：\n\n${proResponse}\n\n现在是你的开场陈述环节。\n\n【输出格式要求 - 必须严格遵守】：\n你的发言必须以以下格式输出，不能省略任何标记：\n\n【观点】：你的立场陈述\n\n【推理过程】：你的推理路径、前提假设、信息来源\n\n【自我质疑】：你可能忽略的信息、可能存在的偏误\n\n控制在200-300字。` },
                 { role: 'user', content: '请发表反方开场立论陈词。' }
             ];
             
@@ -1006,41 +1006,43 @@ document.addEventListener("DOMContentLoaded", () => {
     
     // 解析三段式内容
     function parseThreeSections(content) {
-        // 尝试匹配【观点】【推理过程】【自我质疑】或其他变体
-        const patterns = [
-            // 中文标记
-            /【观点】[：:]\s*([\s\S]*?)(?=【推理过程】|$)/,
-            /【推理过程】[：:]\s*([\s\S]*?)(?=【自我质疑】|$)/,
-            /【自我质疑】[：:]\s*([\s\S]*?)$/
+        // 尝试多种格式匹配
+        const markers = [
+            // 【观点】【推理过程】【自我质疑】
+            { v: /(?:^|\n)\s*(?:【观点】|💡\s*观点)[：:]*\s*/i, r: /(?:^|\n)\s*(?:【推理过程】|🔗\s*推理过程)[：:]*\s*/i, d: /(?:^|\n)\s*(?:【自我质疑】|❓\s*自我质疑)[：:]*\s*/i },
+            // **观点** **推理过程** **自我质疑**
+            { v: /(?:^|\n)\s*(?:\*\*观点\*\*|\*\*💡\s*观点\*\*)[：:]*\s*/i, r: /(?:^|\n)\s*(?:\*\*推理过程\*\*|\*\*🔗\s*推理过程\*\*)[：:]*\s*/i, d: /(?:^|\n)\s*(?:\*\*自我质疑\*\*|\*\*❓\s*自我质疑\*\*)[：:]*\s*/i },
+            // a) b) c) 或 1. 2. 3.
+            { v: /(?:^|\n)\s*(?:[aA]|1)[)）.][：:]*\s*/i, r: /(?:^|\n)\s*(?:[bB]|2)[)）.][：:]*\s*/i, d: /(?:^|\n)\s*(?:[cC]|3)[)）.][：:]*\s*/i }
         ];
         
-        const viewpoint = content.match(patterns[0]);
-        const reasoning = content.match(patterns[1]);
-        const doubt = content.match(patterns[2]);
-        
-        if (viewpoint && reasoning && doubt) {
-            return {
-                viewpoint: viewpoint[1].trim(),
-                reasoning: reasoning[1].trim(),
-                doubt: doubt[1].trim()
-            };
-        }
-        
-        // 尝试匹配 a) b) c) 格式
-        const altPattern = /(?:^|\n)\s*[aA]\)[：:]*\s*([\s\S]*?)(?=\n\s*[bB]\)|$)/;
-        const altPattern2 = /(?:^|\n)\s*[bB]\)[：:]*\s*([\s\S]*?)(?=\n\s*[cC]\)|$)/;
-        const altPattern3 = /(?:^|\n)\s*[cC]\)[：:]*\s*([\s\S]*?)$/;
-        
-        const altViewpoint = content.match(altPattern);
-        const altReasoning = content.match(altPattern2);
-        const altDoubt = content.match(altPattern3);
-        
-        if (altViewpoint && altReasoning && altDoubt) {
-            return {
-                viewpoint: altViewpoint[1].trim(),
-                reasoning: altReasoning[1].trim(),
-                doubt: altDoubt[1].trim()
-            };
+        for (const m of markers) {
+            const vMatch = content.match(m.v);
+            const rMatch = content.match(m.r);
+            const dMatch = content.match(m.d);
+            
+            if (vMatch && rMatch) {
+                const vStart = vMatch.index + vMatch[0].length;
+                const rStart = rMatch.index + rMatch[0].length;
+                
+                const viewpoint = content.substring(vStart, rMatch.index).trim();
+                
+                if (dMatch) {
+                    const dStart = dMatch.index + dMatch[0].length;
+                    const reasoning = content.substring(rStart, dMatch.index).trim();
+                    const doubt = content.substring(dStart).trim();
+                    
+                    if (viewpoint && reasoning && doubt) {
+                        return { viewpoint, reasoning, doubt };
+                    }
+                } else {
+                    // 没有自我质疑标记，尝试按段落拆分
+                    const reasoning = content.substring(rStart).trim();
+                    if (viewpoint && reasoning) {
+                        return { viewpoint, reasoning, doubt: '（未提供自我质疑）' };
+                    }
+                }
+            }
         }
         
         return null;
