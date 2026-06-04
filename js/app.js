@@ -913,19 +913,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const response = await DebateLLM.callLLM(messages, neutralConfig, true);
             const parsed = DebateLLM.parseCleanJSON(response);
+            
+            // 辅助函数：模糊匹配字段
+            function getField(obj, ...keywords) {
+                if (!obj) return '';
+                // 精确匹配
+                for (const kw of keywords) {
+                    if (obj[kw]) return typeof obj[kw] === 'string' ? obj[kw].replace(/\n/g, '<br>') : '';
+                }
+                // 模糊匹配：遍历所有 key
+                for (const key of Object.keys(obj)) {
+                    for (const kw of keywords) {
+                        if (key.toLowerCase().includes(kw.toLowerCase().replace(/_/g, ''))) {
+                            const val = obj[key];
+                            if (val && typeof val === 'string') return val.replace(/\n/g, '<br>');
+                        }
+                    }
+                }
+                return '';
+            }
 
             state.judgment = parsed;
 
             // 渲染免责声明和决策分析
-            els.decisionReminderBanner.innerHTML = `<span style="font-weight: 700; margin-right: 5px;">⚠️ 思维训练提醒：</span>${parsed.user_reminder || '真正的批判性思维是持续的自我觉察与修正过程，而非找到正确答案。'}`;
+            els.decisionReminderBanner.innerHTML = `<span style="font-weight: 700; margin-right: 5px;">⚠️ 思维训练提醒：</span>${getField(parsed, 'user_reminder', 'reminder') || '真正的批判性思维是持续的自我觉察与修正过程，而非找到正确答案。'}`;
             
-            els.proAnalysisText.innerHTML = parsed.pro_analysis ? parsed.pro_analysis.replace(/\n/g, '<br>') : '';
-            els.conAnalysisText.innerHTML = parsed.con_analysis ? parsed.con_analysis.replace(/\n/g, '<br>') : '';
-            els.cognitiveBiasesText.innerHTML = parsed.cognitive_biases ? parsed.cognitive_biases.replace(/\n/g, '<br>') : '';
-            els.thinkingQualityText.innerHTML = parsed.thinking_quality ? parsed.thinking_quality.replace(/\n/g, '<br>') : '';
-            els.missedDimensionsText.innerHTML = parsed.missed_dimensions ? parsed.missed_dimensions.replace(/\n/g, '<br>') : '';
-            els.suggestionsText.innerHTML = parsed.decision_suggestions ? parsed.decision_suggestions.replace(/\n/g, '<br>') : '';
-            els.summaryText.innerHTML = parsed.neutral_summary ? parsed.neutral_summary.replace(/\n/g, '<br>') : '';
+            els.proAnalysisText.innerHTML = getField(parsed, 'pro_analysis', 'proAnalysis', '正方') || '（AI 未返回此部分）';
+            els.conAnalysisText.innerHTML = getField(parsed, 'con_analysis', 'conAnalysis', '反方') || '（AI 未返回此部分）';
+            els.cognitiveBiasesText.innerHTML = getField(parsed, 'cognitive_biases', 'cognitiveBiases', 'biases', '认知偏差') || '（AI 未返回此部分）';
+            els.thinkingQualityText.innerHTML = getField(parsed, 'thinking_quality', 'thinkingQuality', 'quality', '思维质量') || '（AI 未返回此部分）';
+            els.missedDimensionsText.innerHTML = getField(parsed, 'missed_dimensions', 'missedDimensions', 'dimensions', '被忽略') || '（AI 未返回此部分）';
+            els.suggestionsText.innerHTML = getField(parsed, 'decision_suggestions', 'suggestions', '建议') || '（AI 未返回此部分）';
+            els.summaryText.innerHTML = getField(parsed, 'neutral_summary', 'summary', '总结') || '（AI 未返回此部分）';
 
             state.status = 'FINISHED';
         } catch (error) {
