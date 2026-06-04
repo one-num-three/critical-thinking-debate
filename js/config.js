@@ -7,48 +7,20 @@ const ROLE_ASSIGNMENT_KEY = 'debate_role_assignments';
 // 初始默认模型预设
 const DEFAULT_PRESETS = [
     {
-        id: 'deepseek-chat',
-        name: 'DeepSeek Chat',
-        baseUrl: 'https://api.deepseek.com',
-        apiKey: 'sk-19269914fab2428c8103bf8f835848dd',
+        id: 'sensenova-deepseek',
+        name: 'SenseNova DeepSeek',
+        baseUrl: 'https://token.sensenova.cn/v1',
+        apiKey: 'sk-HKl3aBoBnUMuRa55ZrgjfIgn2DBaoPS7',
         model: 'deepseek-chat'
-    },
-    {
-        id: 'deepseek-reasoner',
-        name: 'DeepSeek Reasoner',
-        baseUrl: 'https://api.deepseek.com',
-        apiKey: 'sk-19269914fab2428c8103bf8f835848dd',
-        model: 'deepseek-reasoner'
-    },
-    {
-        id: 'openai-gpt-4o',
-        name: 'OpenAI GPT-4o',
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: '',
-        model: 'gpt-4o'
-    },
-    {
-        id: 'openai-gpt-4o-mini',
-        name: 'OpenAI GPT-4o-mini',
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: '',
-        model: 'gpt-4o-mini'
-    },
-    {
-        id: 'openai-gpt-4-turbo',
-        name: 'OpenAI GPT-4 Turbo',
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: '',
-        model: 'gpt-4-turbo'
     }
 ];
 
 // 默认的角色分配
 const DEFAULT_ASSIGNMENTS = {
-    splitter: 'deepseek-chat',
-    pro: 'deepseek-chat',
-    con: 'deepseek-chat',
-    neutral: 'deepseek-chat'
+    splitter: 'sensenova-deepseek',
+    pro: 'sensenova-deepseek',
+    con: 'sensenova-deepseek',
+    neutral: 'sensenova-deepseek'
 };
 
 /**
