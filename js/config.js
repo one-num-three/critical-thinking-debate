@@ -41,7 +41,7 @@ const DEFAULT_ASSIGNMENTS = {
     splitter: 'sensenova-deepseek',
     pro: 'sensenova-deepseek',
     con: 'sensenova-deepseek',
-    neutral: 'sensenova-deepseek'
+    neutral: 'deepseek-v4-pro'
 };
 
 /**
