@@ -12,6 +12,13 @@ const DEFAULT_PRESETS = [
         baseUrl: 'https://token.sensenova.cn/v1',
         apiKey: 'sk-HKl3aBoBnUMuRa55ZrgjfIgn2DBaoPS7',
         model: 'deepseek-chat'
+    },
+    {
+        id: 'deepseek-direct',
+        name: 'DeepSeek 官方',
+        baseUrl: 'https://api.deepseek.com',
+        apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
+        model: 'deepseek-chat'
     }
 ];
 
