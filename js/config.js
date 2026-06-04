@@ -14,11 +14,25 @@ const DEFAULT_PRESETS = [
         model: 'deepseek-chat'
     },
     {
-        id: 'deepseek-direct',
-        name: 'DeepSeek 官方',
+        id: 'deepseek-chat',
+        name: 'DeepSeek Chat',
         baseUrl: 'https://api.deepseek.com',
         apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
         model: 'deepseek-chat'
+    },
+    {
+        id: 'deepseek-pro',
+        name: 'DeepSeek Pro',
+        baseUrl: 'https://api.deepseek.com',
+        apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
+        model: 'deepseek-pro'
+    },
+    {
+        id: 'deepseek-flash',
+        name: 'DeepSeek Flash',
+        baseUrl: 'https://api.deepseek.com',
+        apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
+        model: 'deepseek-flash'
     }
 ];
 
