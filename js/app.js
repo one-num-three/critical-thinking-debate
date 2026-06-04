@@ -914,7 +914,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await DebateLLM.callLLM(messages, neutralConfig, true);
             const parsed = DebateLLM.parseCleanJSON(response);
             
-            // 辅助函数：模糊匹配字段
+            // 调试：在控制台查看 AI 返回的完整 JSON
+            console.log('[中立裁判] AI 返回的 JSON:', JSON.stringify(parsed, null, 2));
+            console.log('[中立裁判] 所有字段名:', Object.keys(parsed));
             function getField(obj, ...keywords) {
                 if (!obj) return '';
                 // 精确匹配
