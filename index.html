@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 辩论擂台 - 智能思辨与观点碰撞</title>
+    <meta name="description" content="一个高颜值的 AI 辩论模拟平台，自动拆解论题，由正反双方与中立裁判进行深度思辨对话。">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部导航 -->
+        <header>
+            <div class="logo">
+                <h1>AI DEBATE ARENA</h1>
+                <span>智能思辨擂台 · 观点深度交锋</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn" id="api-toggle-btn">⚙️ 设置 API / 模型</button>
+            </div>
+        </header>
+
+        <!-- API 设置弹窗面板 (默认隐藏) -->
+        <div id="api-panel" class="api-panel-container hidden">
+            <div class="api-content glass-panel" style="max-width: 800px; max-height: 90vh;">
+                <div class="api-header">
+                    <h2>⚙️ 模型配置与角色分配</h2>
+                    <button class="btn" style="padding: 5px 12px; font-size: 0.9rem;" onclick="document.getElementById('api-panel').classList.add('hidden')">关闭 ✕</button>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: -15px; margin-bottom: 15px;">
+                    配置辩论系统的 API 模型与核心提示词设定。
+                </p>
+
+                <!-- 设置导航页签 -->
+                <div class="settings-tabs">
+                    <button class="settings-tab-btn active" id="settings-tab-api">⚙️ API 与模型配置</button>
+                    <button class="settings-tab-btn" id="settings-tab-prompts">📝 提示词模板配置</button>
+                </div>
+
+                <!-- API 与模型配置页签内容 -->
+                <div id="settings-api-content">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; margin-bottom: 20px;">
+                        在上方“模型仓库”管理您的所有 API 服务与模型，然后在下方“角色分配”中为各个辩论角色勾选对应的模型服务。
+                    </p>
+                    
+                    <!-- 第一部分：模型配置仓库 -->
+                    <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 20px; margin-bottom: 20px;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 12px; color: var(--color-neutral);">📦 1. 模型仓库 (Model Presets)</h3>
+                        
+                        <!-- 模型添加/编辑表单 -->
+                        <div class="preset-form">
+                            <input type="hidden" id="preset-id">
+                            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; margin-bottom: 10px;">
+                                <div>
+                                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">预设显示名称</label>
+                                    <input type="text" id="preset-name" placeholder="例如: GPT-4o官方、DeepSeek">
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">API Base URL</label>
+                                    <input type="text" id="preset-url" placeholder="https://api.openai.com/v1">
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                <div>
+                                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">API Key</label>
+                                    <input type="password" id="preset-key" placeholder="输入 API 密钥">
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">大模型名称 (Model)</label>
+                                    <input type="text" id="preset-model" placeholder="例如: gpt-4o, deepseek-chat">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                                <button class="btn" id="btn-clear-preset" style="padding: 6px 12px; font-size: 0.85rem;">清空输入</button>
+                                <button class="btn btn-primary" id="btn-save-preset" style="padding: 6px 16px; font-size: 0.85rem;">💾 保存/添加预设</button>
+                            </div>
+                        </div>
+
+                        <!-- 模型列表展示 -->
+                        <div id="presets-list-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto; padding-right: 5px;">
+                            <!-- 动态载入列表 -->
+                        </div>
+                    </div>
+
+                    <!-- 第二部分：角色分配 -->
+                    <div style="margin-bottom: 15px;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--color-neutral);">⚔️ 2. 辩论角色模型绑定</h3>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label for="assign-splitter">🔍 观点拆解 AI</label>
+                                <select id="assign-splitter"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="assign-pro">🔴 正方辩友 AI</label>
+                                <select id="assign-pro"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="assign-con">🔵 反方辩友 AI</label>
+                                <select id="assign-con"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="assign-neutral">⚖️ 中立方裁判 AI</label>
+                                <select id="assign-neutral"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 第三部分：互联网搜索配置 -->
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 20px; margin-bottom: 15px;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: var(--color-neutral);">🌐 3. 互联网搜索与立论配置</h3>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                            <input type="checkbox" id="search-enabled" style="width: auto; cursor: pointer; margin-right: 5px;">
+                            <label for="search-enabled" style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; user-select: none; margin-bottom: 0;">启用 AI 联网搜索（辩手发言前自动通过 Tavily 搜索并引用名言与数据）</label>
+                        </div>
+                        
+                        <div id="search-settings-details" class="hidden">
+                            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 15px; margin-bottom: 12px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="search-key" style="margin-bottom: 4px;">Tavily API Key</label>
+                                    <input type="password" id="search-key" placeholder="输入您的 Tavily API Key">
+                                </div>
+                                <div class="form-group" style="display: flex; align-items: flex-end; margin-bottom: 0;">
+                                    <button class="btn btn-primary" id="btn-test-search" style="width: 100%; box-shadow: none; padding: 11px 20px;">⚡ 测试搜索连接</button>
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                                <span id="search-test-status" class="test-status-badge"></span>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">提示: API Key 将保存在本地浏览器中，可从 gitee.com 直连。</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 提示词模板配置页签内容 -->
+                <div id="settings-prompts-content" class="hidden">
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 10px; margin-bottom: 20px;">
+                        修改各 AI 角色所使用的提示词模板。支持变量占位符，保存后对后续执行的辩论即时生效。
+                    </p>
+                    <div style="margin-bottom: 15px;">
+                        <label for="prompt-role-select" style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); display: block; margin-bottom: 8px;">🎯 1. 选择要配置的 AI 角色</label>
+                        <select id="prompt-role-select">
+                            <option value="splitter">🔍 观点拆解 AI (Splitter)</option>
+                            <option value="pro">🔴 正方辩友 AI (Pro)</option>
+                            <option value="con">🔵 反方辩友 AI (Con)</option>
+                            <option value="neutralQuestioner">❓ 中立方提问 AI (Questioner)</option>
+                            <option value="neutralJudge">⚖️ 中立裁判分析 AI (Judge)</option>
+                            <option value="searchQueryExtractor">🌐 搜索词提取 AI (Query Extractor)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="prompt-vars-tip" style="margin-bottom: 15px;">
+                        <!-- JS 动态填充变量说明 -->
+                    </div>
+                    
+                    <div class="form-group" id="prompt-system-group">
+                        <label for="prompt-system-input" style="font-weight: 600; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 6px;">System Prompt (系统提示词)</label>
+                        <textarea id="prompt-system-input" rows="8" placeholder="系统提示词模板..." style="font-family: Consolas, Monaco, 'Courier New', monospace; font-size: 0.85rem; line-height: 1.5; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div class="form-group" id="prompt-user-group">
+                        <label for="prompt-user-input" style="font-weight: 600; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 6px;">User Prompt (用户/引导提示词)</label>
+                        <textarea id="prompt-user-input" rows="6" placeholder="用户提示词模板..." style="font-family: Consolas, Monaco, 'Courier New', monospace; font-size: 0.85rem; line-height: 1.5; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                        <button class="btn" id="btn-reset-prompt">🔄 恢复该角色默认</button>
+                        <button class="btn btn-primary" id="btn-save-prompt">💾 保存该角色提示词</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                    <button class="btn btn-primary" style="padding: 10px 24px;" onclick="document.getElementById('api-panel').classList.add('hidden')">完成并关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第一阶段：论题输入区 -->
+        <section id="setup-panel" class="glass-panel">
+            <h2 style="margin-bottom: 15px; font-weight: 700;">输入辩论主题</h2>
+            <div class="form-group">
+                <label for="topic-input">请输入你想探讨的论题（例如：人类是否应该全面停止对超级AI的研发？）</label>
+                <textarea id="topic-input" rows="3" placeholder="在这里输入一个有争议性的论题..."></textarea>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center; margin-top: 15px; margin-bottom: 15px;">
+                <div class="form-group" style="margin-bottom: 0; width: 140px;">
+                    <label for="max-rounds-input" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px; display: block; font-weight: 600;">辩论轮数设置</label>
+                    <input type="number" id="max-rounds-input" value="5" min="1" max="20" style="padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); width: 100%;">
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 16px;">
+                    默认 5 轮。每轮包含正、反方各发言一次，中立方最后进行深度总结与决策辅助。
+                </div>
+            </div>
+            <button class="btn btn-primary" id="deconstruct-btn">🔥 智能拆解立论</button>
+            
+            <div id="deconstruct-status" class="status-msg hidden"></div>
+        </section>
+
+        <!-- 第二阶段：观点确认区 (拆解后展示) -->
+        <section id="debate-stances-panel" class="glass-panel hidden">
+            <h2 style="margin-bottom: 20px; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">🛡️ 立场设定与调整</h2>
+            
+            <div class="stance-grid">
+                <!-- 正方立场 -->
+                <div class="stance-card pro-card">
+                    <h3>🔴 正方立场设定</h3>
+                    <div class="form-group">
+                        <label>正方角色/立场名称</label>
+                        <input type="text" id="pro-stance-title" placeholder="例如：支持停止研发">
+                    </div>
+                    <div class="form-group">
+                        <label>核心论点大纲</label>
+                        <textarea id="pro-stance-text" rows="5" placeholder="正方的核心逻辑大纲..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 反方立场 -->
+                <div class="stance-card con-card">
+                    <h3>🔵 反方立场设定</h3>
+                    <div class="form-group">
+                        <label>反方角色/立场名称</label>
+                        <input type="text" id="con-stance-title" placeholder="例如：反对停止研发">
+                    </div>
+                    <div class="form-group">
+                        <label>核心论点大纲</label>
+                        <textarea id="con-stance-text" rows="5" placeholder="反方的核心逻辑大纲..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <input type="radio" name="play-mode" value="auto" checked style="cursor: pointer;"> 
+                        ⚡ 自动播放
+                    </label>
+                    <label style="font-size: 0.9rem; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <input type="radio" name="play-mode" value="step" style="cursor: pointer;"> 
+                        👆 单步输出（每步暂停，手动继续）
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="start-debate-btn" style="font-size: 1.1rem; padding: 12px 30px;">⚔️ 开始辩论交锋</button>
+            </div>
+        </section>
+
+        <!-- 第三阶段：辩论竞技场 (辩论进行时展示) -->
+        <main id="arena-panel" class="glass-panel hidden">
+            <div class="arena-header">
+                <div>
+                    <span class="badge" style="background: var(--grad-neutral); border: none; color: white;">擂台对决中</span>
+                    <h2 id="arena-topic-title" style="margin-top: 8px;">辩论主题</h2>
+                </div>
+                <div class="arena-controls">
+                    <span id="round-badge" class="badge">第 1 / 10 轮</span>
+                    <button class="btn" id="play-pause-btn">⏸️ 暂停</button>
+                    <button class="btn" id="step-btn" disabled>➡️ 单步</button>
+                    <button class="btn btn-danger" id="reset-btn">🔄 重置新局</button>
+                </div>
+            </div>
+
+            <!-- 辩手栏 -->
+            <div class="competitors">
+                <div class="competitor pro-side">
+                    <span class="avatar">🔴</span>
+                    <span class="name" id="pro-arena-name">正方</span>
+                    <span class="model" id="pro-arena-model">[Model]</span>
+                </div>
+                <div class="versus">VS</div>
+                <div class="competitor con-side">
+                    <span class="avatar">🔵</span>
+                    <span class="name" id="con-arena-name">反方</span>
+                    <span class="model" id="con-arena-model">[Model]</span>
+                </div>
+            </div>
+
+            <!-- 辩论记录对话线 -->
+            <div class="timeline-container" id="debate-timeline">
+                <!-- 发言内容动态插入 -->
+            </div>
+
+            <!-- 中立方（提问、答辩、投票、总结） -->
+            <section id="neutral-section" class="hidden">
+                <div class="neutral-divider">
+                    <span>⚖️ 中立裁判介入</span>
+                </div>
+
+                <!-- 1. 裁判提问卡片 -->
+                <div id="neutral-question-card" class="glass-panel neutral-card hidden" style="margin-top: 20px;">
+                    <h3>❓ 裁判犀利提问</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px; font-size: 0.95rem; line-height: 1.7;">
+                        <p id="question-pro-text" style="border-left: 3px solid var(--color-pro); padding-left: 12px;"></p>
+                        <p id="question-con-text" style="border-left: 3px solid var(--color-con); padding-left: 12px;"></p>
+                    </div>
+                </div>
+
+                <!-- 2. 正反方答辩卡片 -->
+                <div id="answers-card" class="glass-panel hidden" style="margin-top: 25px;">
+                    <h3 style="font-size: 1.1rem; margin-bottom: 15px;">🛡️ 双方终轮答辩</h3>
+                    <div class="answers-grid">
+                        <div class="answer-box pro-ans">
+                            <h4 style="color: var(--color-pro);">🔴 正方答辩回答</h4>
+                            <p id="answer-pro-text" style="font-size: 0.95rem; line-height: 1.7; margin-top: 8px;"></p>
+                        </div>
+                        <div class="answer-box con-ans">
+                            <h4 style="color: var(--color-con);">🔵 反方答辩回答</h4>
+                            <p id="answer-con-text" style="font-size: 0.95rem; line-height: 1.7; margin-top: 8px;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 终审决策辅助报告卡片 -->
+                <div id="judgment-card" class="glass-panel neutral-card hidden" style="margin-top: 25px;">
+                    <h3>⚖️ 中立决策辅助报告</h3>
+                    
+                    <!-- 决策免责横幅 -->
+                    <div id="decision-reminder-banner" class="decision-reminder">
+                        <!-- 渲染决策提示免责声明 -->
+                    </div>
+
+                    <div class="decision-details-grid">
+                        <div class="decision-side-card pro-analysis-card">
+                            <h4>🔴 正方思维过程分析</h4>
+                            <p id="pro-analysis-text"></p>
+                        </div>
+                        <div class="decision-side-card con-analysis-card">
+                            <h4>🔵 反方思维过程分析</h4>
+                            <p id="con-analysis-text"></p>
+                        </div>
+                    </div>
+
+                    <div class="decision-synthesis">
+                        <h4>🧠 认知偏差分析</h4>
+                        <p id="cognitive-biases-text"></p>
+                        
+                        <h4>📊 思维质量评估</h4>
+                        <p id="thinking-quality-text"></p>
+                        
+                        <h4>🔍 被忽略的维度</h4>
+                        <p id="missed-dimensions-text"></p>
+                        
+                        <h4>💡 综合思考建议</h4>
+                        <p id="suggestions-text"></p>
+                        
+                        <h4 class="summary-title-style">📝 思维训练复盘</h4>
+                        <p id="summary-text"></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 导入外部依赖逻辑 -->
+    <script src="js/config.js"></script>
+    <script src="js/prompts.js"></script>
+    <script src="js/llm.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
