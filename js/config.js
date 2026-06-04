@@ -8,31 +8,31 @@ const ROLE_ASSIGNMENT_KEY = 'debate_role_assignments';
 const DEFAULT_PRESETS = [
     {
         id: 'sensenova-deepseek',
-        name: 'SenseNova DeepSeek',
+        name: 'SenseNova DeepSeek V4 Flash（免费）',
         baseUrl: 'https://token.sensenova.cn/v1',
         apiKey: 'sk-HKl3aBoBnUMuRa55ZrgjfIgn2DBaoPS7',
-        model: 'deepseek-chat'
+        model: 'deepseek-v4-flash'
     },
     {
-        id: 'deepseek-chat',
-        name: 'DeepSeek Chat',
-        baseUrl: 'https://api.deepseek.com',
-        apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
-        model: 'deepseek-chat'
+        id: 'sensenova-lite',
+        name: 'SenseNova 6.7 Flash Lite（免费）',
+        baseUrl: 'https://token.sensenova.cn/v1',
+        apiKey: 'sk-HKl3aBoBnUMuRa55ZrgjfIgn2DBaoPS7',
+        model: 'sensenova-6.7-flash-lite'
     },
     {
-        id: 'deepseek-pro',
-        name: 'DeepSeek Pro',
+        id: 'deepseek-v4-flash',
+        name: 'DeepSeek V4 Flash',
         baseUrl: 'https://api.deepseek.com',
         apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
-        model: 'deepseek-pro'
+        model: 'deepseek-v4-flash'
     },
     {
-        id: 'deepseek-flash',
-        name: 'DeepSeek Flash',
+        id: 'deepseek-v4-pro',
+        name: 'DeepSeek V4 Pro',
         baseUrl: 'https://api.deepseek.com',
         apiKey: 'sk-5b0ad206aaa74cfb9c48dedddc5eaff2',
-        model: 'deepseek-flash'
+        model: 'deepseek-v4-pro'
     }
 ];
 
